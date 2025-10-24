@@ -6,6 +6,43 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
   
+  # API Routes
+  namespace :api do
+    namespace :v1 do
+      resources :posts do
+        member do
+          patch :publish
+          patch :unpublish
+        end
+        collection do
+          get :drafts
+          get :search
+        end
+      end
+      
+      resources :categories do
+        member do
+          get :posts
+        end
+        collection do
+          get :tree
+        end
+      end
+      
+      resources :tags do
+        member do
+          get :posts
+        end
+        collection do
+          get :popular
+          get :search
+          post :bulk_create
+        end
+      end
+    end
+  end
+  
+  # Frontend Routes (for testing)
   resources :categories, only: [:index, :show, :new, :create, :edit, :update, :destroy]
 
   resources :posts do

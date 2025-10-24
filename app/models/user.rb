@@ -10,6 +10,9 @@ class User < ApplicationRecord
 
   has_many :posts, foreign_key: :author_id, dependent: :destroy
   
+  # API token generation
+  before_create :generate_api_token
+  
   # Convenience method for expertise tags
   def expertise_areas
     tag_names
@@ -17,5 +20,23 @@ class User < ApplicationRecord
   
   def expertise_areas=(areas)
     self.tag_names = areas
+  end
+  
+  def regenerate_api_token!
+    self.api_token = generate_unique_token
+    save!
+  end
+  
+  private
+  
+  def generate_api_token
+    self.api_token = generate_unique_token
+  end
+  
+  def generate_unique_token
+    loop do
+      token = SecureRandom.urlsafe_base64(32)
+      break token unless User.exists?(api_token: token)
+    end
   end
 end

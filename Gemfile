@@ -67,3 +67,7 @@ group :test do
 end
 
 gem "devise", "~> 4.9"
+
+# API authentication
+gem "jwt"
+gem "rack-cors"
