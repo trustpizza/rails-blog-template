@@ -1,9 +1,8 @@
 class Post < ApplicationRecord
+  include Taggable
+  
   belongs_to :author, class_name: "User", optional: false
   belongs_to :category, optional: true
-
-  has_many :taggings, dependent: :destroy
-  has_many :tags, through: :taggings
   
   has_rich_text :content
 
@@ -11,7 +10,6 @@ class Post < ApplicationRecord
   scope :published, -> { where(published: true).where("published_at <= ?", Time.current) }
   scope :drafts, -> { where(published: false) }
   scope :in_category_tree, ->(category) { where(category: category.subtree_ids) if category }
-  scope :with_tag, ->(tag_name) { joins(:tags).where(tags: { name: tag_name }) }
 
   validates :title, presence: true
   validates :slug, presence: true, uniqueness: true
