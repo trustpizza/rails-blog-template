@@ -1,9 +1,38 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  name: MyString
-  slug: MyString
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-two:
-  name: MyString
-  slug: MyString
+sports:
+  name: Sports
+  slug: sports
+  parent: null
+
+technology:
+  name: Technology
+  slug: technology
+  parent: null
+
+programming:
+  name: Programming
+  slug: programming
+  parent: technology
+
+football:
+  name: Football
+  slug: football
+  parent: sports
+
+nfl:
+  name: NFL
+  slug: nfl
+  parent: football
+
+ruby:
+  name: Ruby
+  slug: ruby
+  parent: programming
+
+javascript:
+  name: JavaScript
+  slug: javascript
+  parent: programming

@@ -1,19 +1,48 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  title: MyString
-  slug: MyString
-  author: one
-  published: false
-  published_at: 2025-10-24 11:20:21
-  featured: false
-  category: one
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-two:
-  title: MyString
-  slug: MyString
-  author: two
-  published: false
-  published_at: 2025-10-24 11:20:21
+published_post:
+  title: My Published Post
+  slug: my-published-post
+  author: author
+  category: programming
+  published: true
+  published_at: <%= 1.week.ago %>
   featured: false
-  category: two
+
+draft_post:
+  title: My Draft Post
+  slug: my-draft-post
+  author: author
+  category: sports
+  published: false
+  published_at: null
+  featured: false
+
+featured_post:
+  title: Featured Article
+  slug: featured-article
+  author: another_author
+  category: ruby
+  published: true
+  published_at: <%= 3.days.ago %>
+  featured: true
+
+admin_post:
+  title: Admin Post
+  slug: admin-post
+  author: admin
+  category: nfl
+  published: true
+  published_at: <%= 2.days.ago %>
+  featured: false
+
+future_post:
+  title: Scheduled Post
+  slug: scheduled-post
+  author: publisher
+  category: javascript
+  published: true
+  published_at: <%= 1.day.from_now %>
+  featured: false

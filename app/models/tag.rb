@@ -10,6 +10,8 @@ class Tag < ApplicationRecord
 
   validates :name, presence: true, uniqueness: true
   
+  before_validation :normalize_name
+  
   scope :used, -> { joins(:taggings).distinct }
   scope :unused, -> { left_joins(:taggings).where(taggings: { id: nil }) }
   
@@ -45,5 +47,11 @@ class Tag < ApplicationRecord
   # Get count by taggable type
   def usage_count_by_type
     taggings.group(:taggable_type).count
+  end
+  
+  private
+  
+  def normalize_name
+    self.name = name.strip.downcase if name.present?
   end
 end

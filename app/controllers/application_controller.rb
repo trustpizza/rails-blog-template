@@ -46,4 +46,7 @@ class ApplicationController < ActionController::Base
   def can_publish_posts?
     current_user&.publisher? || current_user&.admin?
   end
+  
+  # Make these methods available to views
+  helper_method :can_edit_post?, :can_publish_posts?
 end

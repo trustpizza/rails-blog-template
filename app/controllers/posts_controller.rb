@@ -22,8 +22,10 @@ class PostsController < ApplicationController
     
     # Search functionality
     if params[:search].present?
-      @posts = @posts.where("title ILIKE ? OR content ILIKE ?", 
-                           "%#{params[:search]}%", "%#{params[:search]}%")
+      search_term = "%#{params[:search]}%"
+      @posts = @posts.left_joins(:rich_text_content)
+                     .where("posts.title ILIKE ? OR action_text_rich_texts.body ILIKE ?", 
+                           search_term, search_term)
     end
     
     @posts = @posts.order(published_at: :desc).limit(20)

@@ -6,9 +6,9 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
 
-  enum role: { viewer: 0, author: 1, publisher: 2, admin: 3 }
+  enum role: { viewer: 0, author: 1, publisher: 2, admin: 3 }, _default: 'viewer'
 
-  has_many :posts, foreign_key: :author_id, dependent: :nullify
+  has_many :posts, foreign_key: :author_id, dependent: :destroy
   
   # Convenience method for expertise tags
   def expertise_areas

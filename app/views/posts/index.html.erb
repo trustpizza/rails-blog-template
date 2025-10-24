@@ -102,7 +102,7 @@
         </h2>
 
         <div class="post-excerpt">
-          <%= truncate(strip_tags(post.content), length: 200) %>
+          <%= truncate(strip_tags(post.content.to_s), length: 200) %>
         </div>
 
         <div class="post-footer">

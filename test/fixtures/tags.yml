@@ -1,7 +1,27 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  name: MyString
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-two:
-  name: MyString
+ruby_tag:
+  name: ruby
+
+tutorial:
+  name: tutorial
+
+beginner:
+  name: beginner
+
+advanced:
+  name: advanced
+
+sports:
+  name: sports
+
+programming:
+  name: programming
+
+web_development:
+  name: web-development
+
+javascript:
+  name: javascript

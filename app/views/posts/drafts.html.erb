@@ -42,7 +42,7 @@
             <% end %>
 
             <div class="draft-excerpt">
-              <%= truncate(strip_tags(post.content), length: 150) %>
+              <%= truncate(strip_tags(post.content.to_s), length: 150) %>
             </div>
 
             <% if post.tags.any? %>

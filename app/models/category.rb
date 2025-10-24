@@ -3,7 +3,7 @@ class Category < ApplicationRecord
   belongs_to :parent, class_name: 'Category', optional: true
   has_many :children, class_name: 'Category', foreign_key: 'parent_id', dependent: :destroy
   
-  has_many :posts
+  has_many :posts, dependent: :nullify
   
   validates :name, presence: true, uniqueness: { scope: :parent_id }
   validate :cannot_be_parent_of_itself
