@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2025_10_24_182023) do
+ActiveRecord::Schema[7.1].define(version: 2025_10_24_183722) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -57,6 +57,8 @@ ActiveRecord::Schema[7.1].define(version: 2025_10_24_182023) do
     t.string "slug"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "parent_id"
+    t.index ["parent_id"], name: "index_categories_on_parent_id"
     t.index ["slug"], name: "index_categories_on_slug"
   end
 
@@ -67,7 +69,7 @@ ActiveRecord::Schema[7.1].define(version: 2025_10_24_182023) do
     t.boolean "published"
     t.datetime "published_at"
     t.boolean "featured"
-    t.bigint "category_id", null: false
+    t.bigint "category_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["author_id"], name: "index_posts_on_author_id"
@@ -105,6 +107,7 @@ ActiveRecord::Schema[7.1].define(version: 2025_10_24_182023) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "categories", "categories", column: "parent_id"
   add_foreign_key "posts", "categories"
   add_foreign_key "posts", "users", column: "author_id"
   add_foreign_key "taggings", "posts"
