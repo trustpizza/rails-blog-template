@@ -1,0 +1,96 @@
+<% content_for :title, "Draft Posts" %>
+
+<div class="drafts-container">
+  <div class="drafts-header">
+    <h1>
+      <% if current_user.admin? %>
+        All Draft Posts
+      <% else %>
+        My Draft Posts
+      <% end %>
+    </h1>
+    
+    <div class="header-actions">
+      <%= link_to "New Post", new_post_path, class: "btn btn-primary" %>
+      <%= link_to "All Posts", posts_path, class: "btn btn-outline" %>
+    </div>
+  </div>
+
+  <% if @posts.any? %>
+    <div class="drafts-list">
+      <% @posts.each do |post| %>
+        <article class="draft-card">
+          <div class="draft-header">
+            <h2><%= link_to post.title, post, class: "draft-title" %></h2>
+            
+            <div class="draft-meta">
+              <% if current_user.admin? %>
+                <span class="author">by <%= post.author.email %></span>
+                <span class="separator">•</span>
+              <% end %>
+              <span class="updated">
+                Updated <%= time_ago_in_words(post.updated_at) %> ago
+              </span>
+            </div>
+          </div>
+
+          <div class="draft-content">
+            <% if post.category %>
+              <span class="category-badge">
+                <%= post.category.name %>
+              </span>
+            <% end %>
+
+            <div class="draft-excerpt">
+              <%= truncate(strip_tags(post.content), length: 150) %>
+            </div>
+
+            <% if post.tags.any? %>
+              <div class="draft-tags">
+                <% post.tags.limit(5).each do |tag| %>
+                  <span class="tag"><%= tag.name %></span>
+                <% end %>
+                <% if post.tags.count > 5 %>
+                  <span class="tag">+<%= post.tags.count - 5 %> more</span>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="draft-actions">
+            <% if can_edit_post?(post) %>
+              <%= link_to "Edit", edit_post_path(post), class: "btn btn-secondary" %>
+              <%= link_to "Preview", post, class: "btn btn-outline" %>
+            <% end %>
+            
+            <% if can_publish_posts? %>
+              <%= link_to "Publish", publish_post_path(post), 
+                         method: :patch, class: "btn btn-success" %>
+            <% end %>
+            
+            <% if current_user.admin? || post.author == current_user %>
+              <%= link_to "Delete", post, method: :delete, 
+                         class: "btn btn-sm btn-danger",
+                         confirm: "Are you sure you want to delete this draft?" %>
+            <% end %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+
+    <!-- Pagination would go here -->
+    <!-- <%#= paginate @posts if respond_to?(:paginate) %> -->
+  <% else %>
+    <div class="empty-drafts">
+      <h2>No drafts found</h2>
+      <p>
+        <% if current_user.admin? %>
+          No draft posts from any authors.
+        <% else %>
+          You don't have any draft posts yet.
+        <% end %>
+      </p>
+      <%= link_to "Create your first post", new_post_path, class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</div>

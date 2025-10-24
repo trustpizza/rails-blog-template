@@ -1,0 +1,113 @@
+<% content_for :title, @post.title %>
+
+<article class="post-detail">
+  <!-- Post Header -->
+  <header class="post-header">
+    <% if @post.category %>
+      <nav class="breadcrumbs">
+        <% @post.category_breadcrumbs.each_with_index do |category, index| %>
+          <%= link_to category.name, posts_path(category_id: category.id) %>
+          <% unless index == @post.category_breadcrumbs.length - 1 %>
+            <span class="separator">></span>
+          <% end %>
+        <% end %>
+      </nav>
+    <% end %>
+
+    <h1><%= @post.title %></h1>
+    
+    <div class="post-meta">
+      <div class="author-date">
+        <span class="author">By <%= @post.author.email %></span>
+        <span class="separator">•</span>
+        <span class="date">
+          <% if @post.published? %>
+            Published <%= @post.published_at.strftime("%B %d, %Y") %>
+          <% else %>
+            <span class="draft-badge">Draft</span>
+            Last updated <%= @post.updated_at.strftime("%B %d, %Y") %>
+          <% end %>
+        </span>
+      </div>
+      
+      <% if @post.featured? %>
+        <span class="featured-badge">Featured</span>
+      <% end %>
+    </div>
+
+    <!-- Admin/Author Actions -->
+    <% if user_signed_in? && can_edit_post?(@post) %>
+      <div class="post-actions">
+        <%= link_to "Edit Post", edit_post_path(@post), class: "btn btn-secondary" %>
+        
+        <% if can_publish_posts? %>
+          <% if @post.published? %>
+            <%= link_to "Unpublish", unpublish_post_path(@post), 
+                       method: :patch, class: "btn btn-warning",
+                       confirm: "Are you sure you want to unpublish this post?" %>
+          <% else %>
+            <%= link_to "Publish Now", publish_post_path(@post), 
+                       method: :patch, class: "btn btn-success" %>
+          <% end %>
+        <% end %>
+        
+        <% if current_user.admin? || @post.author == current_user %>
+          <%= link_to "Delete", @post, method: :delete, 
+                     class: "btn btn-danger",
+                     confirm: "Are you sure you want to delete this post? This cannot be undone." %>
+        <% end %>
+      </div>
+    <% end %>
+  </header>
+
+  <!-- Post Content -->
+  <div class="post-content">
+    <%= @post.content %>
+  </div>
+
+  <!-- Post Footer -->
+  <footer class="post-footer">
+    <% if @post.tags.any? %>
+      <div class="post-tags">
+        <h3>Tags</h3>
+        <div class="tag-list">
+          <% @post.tags.each do |tag| %>
+            <%= link_to tag.name, posts_path(tag: tag.name), class: "tag" %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="post-navigation">
+      <%= link_to "← Back to Posts", posts_path, class: "btn btn-outline" %>
+      
+      <% if @post.category %>
+        <%= link_to "More in #{@post.category.name}", 
+                   posts_path(category_id: @post.category.id), 
+                   class: "btn btn-outline" %>
+      <% end %>
+    </div>
+  </footer>
+</article>
+
+<!-- Related Posts -->
+<% if @related_posts&.any? %>
+  <section class="related-posts">
+    <h2>Related Posts</h2>
+    <div class="related-posts-grid">
+      <% @related_posts.each do |related_post| %>
+        <article class="related-post-card">
+          <h3><%= link_to related_post.title, related_post %></h3>
+          <p class="excerpt">
+            <%= truncate(strip_tags(related_post.content), length: 100) %>
+          </p>
+          <div class="meta">
+            <span class="date">
+              <%= related_post.published_at.strftime("%B %d, %Y") %>
+            </span>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  </section>
+<% end %>

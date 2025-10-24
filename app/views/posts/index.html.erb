@@ -1,0 +1,161 @@
+<% content_for :title, "All Posts" %>
+
+<div class="posts-header">
+  <div class="header-content">
+    <h1>Blog Posts</h1>
+    
+    <% if user_signed_in? && (current_user.author? || current_user.publisher? || current_user.admin?) %>
+      <div class="author-actions">
+        <%= link_to "New Post", new_post_path, class: "btn btn-primary" %>
+        <%= link_to "My Drafts", drafts_posts_path, class: "btn btn-secondary" %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Search and Filters -->
+  <div class="filters">
+    <%= form_with url: posts_path, method: :get, local: true, class: "search-form" do |f| %>
+      <%= f.text_field :search, placeholder: "Search posts...", 
+                       value: params[:search], class: "search-input" %>
+      <%= f.submit "Search", class: "btn btn-outline" %>
+    <% end %>
+
+    <!-- Category Filter -->
+    <% if @categories.any? %>
+      <div class="category-filter">
+        <h3>Categories</h3>
+        <ul>
+          <li><%= link_to "All Categories", posts_path, 
+                         class: params[:category_id].blank? ? "active" : "" %></li>
+          <% @categories.each do |category| %>
+            <li>
+              <%= link_to category.name, posts_path(category_id: category.id), 
+                         class: params[:category_id] == category.id.to_s ? "active" : "" %>
+              <% if category.children.any? %>
+                <ul class="subcategories">
+                  <% category.children.each do |subcategory| %>
+                    <li>
+                      <%= link_to subcategory.name, posts_path(category_id: subcategory.id), 
+                                 class: params[:category_id] == subcategory.id.to_s ? "active" : "" %>
+                    </li>
+                  <% end %>
+                </ul>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <!-- Popular Tags -->
+    <% if @popular_tags.any? %>
+      <div class="tag-filter">
+        <h3>Popular Tags</h3>
+        <div class="tag-cloud">
+          <% @popular_tags.each do |tag| %>
+            <%= link_to tag.name, posts_path(tag: tag.name), 
+                       class: "tag #{params[:tag] == tag.name ? 'active' : ''}" %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Active Filters Display -->
+<% if @category.present? || @current_tag.present? %>
+  <div class="active-filters">
+    <h3>Active Filters:</h3>
+    <% if @category %>
+      <span class="filter-tag">
+        Category: <%= @category.name %>
+        <%= link_to "×", posts_path, class: "remove-filter" %>
+      </span>
+    <% end %>
+    <% if @current_tag %>
+      <span class="filter-tag">
+        Tag: <%= @current_tag %>
+        <%= link_to "×", posts_path, class: "remove-filter" %>
+      </span>
+    <% end %>
+  </div>
+<% end %>
+
+<!-- Posts List -->
+<div class="posts-grid">
+  <% if @posts.any? %>
+    <% @posts.each do |post| %>
+      <article class="post-card">
+        <div class="post-meta">
+          <% if post.category %>
+            <span class="category-badge">
+              <%= link_to post.category.name, posts_path(category_id: post.category.id) %>
+            </span>
+          <% end %>
+          <span class="publish-date">
+            <%= post.published_at&.strftime("%B %d, %Y") %>
+          </span>
+        </div>
+
+        <h2 class="post-title">
+          <%= link_to post.title, post %>
+        </h2>
+
+        <div class="post-excerpt">
+          <%= truncate(strip_tags(post.content), length: 200) %>
+        </div>
+
+        <div class="post-footer">
+          <div class="author-info">
+            By <%= post.author.email %>
+          </div>
+
+          <% if post.tags.any? %>
+            <div class="post-tags">
+              <% post.tags.limit(3).each do |tag| %>
+                <%= link_to tag.name, posts_path(tag: tag.name), class: "tag" %>
+              <% end %>
+              <% if post.tags.count > 3 %>
+                <span class="tag">+<%= post.tags.count - 3 %> more</span>
+              <% end %>
+            </div>
+          <% end %>
+
+          <% if user_signed_in? && can_edit_post?(post) %>
+            <div class="post-actions">
+              <%= link_to "Edit", edit_post_path(post), class: "btn btn-sm btn-outline" %>
+              <% if can_publish_posts? %>
+                <% if post.published? %>
+                  <%= link_to "Unpublish", unpublish_post_path(post), 
+                             method: :patch, class: "btn btn-sm btn-warning" %>
+                <% else %>
+                  <%= link_to "Publish", publish_post_path(post), 
+                             method: :patch, class: "btn btn-sm btn-success" %>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </article>
+    <% end %>
+  <% else %>
+    <div class="empty-state">
+      <h2>No posts found</h2>
+      <p>
+        <% if @category || @current_tag %>
+          Try removing some filters or 
+          <%= link_to "view all posts", posts_path %>.
+        <% else %>
+          <% if user_signed_in? && (current_user.author? || current_user.publisher? || current_user.admin?) %>
+            <%= link_to "Create the first post", new_post_path, class: "btn btn-primary" %>
+          <% else %>
+            Check back later for new content!
+          <% end %>
+        <% end %>
+      </p>
+    </div>
+  <% end %>
+</div>
+
+<!-- Pagination would go here if using a gem like kaminari -->
+<!-- <%#= paginate @posts if respond_to?(:paginate) %> -->
