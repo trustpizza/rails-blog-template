@@ -6,7 +6,6 @@ class Api::BaseController < ActionController::API
   
   rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
   rescue_from ActiveRecord::RecordInvalid, with: :record_invalid
-  rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
   
   protected
   
@@ -43,14 +42,5 @@ class Api::BaseController < ActionController::API
         details: exception.record.errors.full_messages
       }
     }, status: :unprocessable_entity
-  end
-  
-  def user_not_authorized
-    render json: {
-      error: {
-        type: 'NotAuthorized',
-        message: 'You are not authorized to perform this action'
-      }
-    }, status: :forbidden
   end
 end

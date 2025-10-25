@@ -4,23 +4,28 @@ admin:
   email: admin@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, 'password123') %>
   role: admin
+  api_token: admin_token_123
 
 author:
   email: author@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, 'password123') %>
   role: author
+  api_token: author_token_123
 
 publisher:
   email: publisher@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, 'password123') %>
   role: publisher
+  api_token: publisher_token_123
 
 viewer:
   email: viewer@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, 'password123') %>
   role: viewer
+  api_token: viewer_token_123
 
 another_author:
   email: another_author@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, 'password123') %>
   role: author
+  api_token: another_author_token_123

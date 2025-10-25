@@ -1,7 +1,9 @@
 class Api::V1::PostsController < Api::V1::BaseController
+  skip_before_action :authenticate_api_user!, only: [:index, :show]
   before_action :set_post, only: [:show, :update, :destroy, :publish, :unpublish]
-  before_action :check_author_permission, only: [:create, :update, :destroy]
+  before_action :check_author_permission, only: [:create, :update, :destroy, :drafts]
   before_action :check_publisher_permission, only: [:publish, :unpublish]
+  before_action :check_post_ownership, only: [:update, :destroy]
   
   # GET /api/v1/posts
   def index
@@ -43,8 +45,6 @@ class Api::V1::PostsController < Api::V1::BaseController
   
   # GET /api/v1/posts/drafts
   def drafts
-    return forbidden_response unless current_user.author? || current_user.publisher? || current_user.admin?
-    
     @posts = if current_user.admin? || current_user.publisher?
                Post.drafts.includes(:author, :category, :tags)
              else
@@ -63,9 +63,15 @@ class Api::V1::PostsController < Api::V1::BaseController
   
   # GET /api/v1/posts/:id
   def show
-    # Check if user can view this post
-    unless @post.published? || can_edit_post?(@post)
-      return forbidden_response
+    # Only show published posts to non-authors, or posts the user can edit
+    unless @post.published? || (current_user && can_edit_post?(@post))
+      render json: {
+        error: {
+          type: 'NotFound',
+          message: 'Post not found'
+        }
+      }, status: :not_found
+      return
     end
     
     render json: { post: post_json(@post, include_content: true) }
@@ -190,17 +196,43 @@ class Api::V1::PostsController < Api::V1::BaseController
   end
   
   def check_author_permission
-    return forbidden_response unless current_user.author? || current_user.publisher? || current_user.admin?
+    unless current_user&.author? || current_user&.publisher? || current_user&.admin?
+      render json: {
+        error: {
+          type: 'Forbidden',
+          message: 'You must be an author or higher to perform this action'
+        }
+      }, status: :forbidden
+    end
   end
   
   def check_publisher_permission
-    return forbidden_response unless current_user.publisher? || current_user.admin?
+    unless current_user&.publisher? || current_user&.admin?
+      render json: {
+        error: {
+          type: 'Forbidden',
+          message: 'You must be a publisher or admin to perform this action'
+        }
+      }, status: :forbidden
+    end
   end
   
   def can_edit_post?(post)
+    return false unless current_user
     return true if current_user.admin? || current_user.publisher?
     return true if current_user.author? && post.author == current_user
     false
+  end
+  
+  def check_post_ownership
+    unless can_edit_post?(@post)
+      render json: {
+        error: {
+          type: 'Forbidden',
+          message: 'You can only edit your own posts'
+        }
+      }, status: :forbidden
+    end
   end
   
   def forbidden_response

@@ -1,0 +1,96 @@
+<% content_for :title, @category.name %>
+
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><%= link_to 'Categories', categories_path %></li>
+    <% @breadcrumbs[0..-2].each do |breadcrumb| %>
+      <li class="breadcrumb-item">
+        <%= link_to breadcrumb.name, breadcrumb %>
+      </li>
+    <% end %>
+    <li class="breadcrumb-item active" aria-current="page"><%= @category.name %></li>
+  </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1><%= @category.name %></h1>
+  <% if current_user&.admin? %>
+    <div class="btn-group">
+      <%= link_to 'Edit Category', edit_category_path(@category), class: 'btn btn-outline-secondary' %>
+      <%= link_to 'New Category', new_category_path, class: 'btn btn-primary' %>
+    </div>
+  <% end %>
+</div>
+
+<div class="row">
+  <div class="col-md-8">
+    <% if @child_categories.any? %>
+      <div class="mb-4">
+        <h3>Subcategories</h3>
+        <div class="row">
+          <% @child_categories.each do |child| %>
+            <div class="col-md-6 mb-3">
+              <div class="card">
+                <div class="card-body">
+                  <h5 class="card-title">
+                    <%= link_to child.name, child, class: 'text-decoration-none' %>
+                  </h5>
+                  <p class="card-text text-muted">
+                    <%= pluralize(child.posts.count, 'post') %>
+                  </p>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <h3>Recent Posts</h3>
+    <% if @posts.any? %>
+      <% @posts.each do |post| %>
+        <div class="card mb-3">
+          <div class="card-body">
+            <h5 class="card-title">
+              <%= link_to post.title, post, class: 'text-decoration-none' %>
+              <% if post.featured? %>
+                <span class="badge bg-warning">Featured</span>
+              <% end %>
+            </h5>
+            <p class="card-text text-muted">
+              By <%= post.author.email %> • 
+              <%= time_ago_in_words(post.published_at) %> ago
+            </p>
+            <% if post.tags.any? %>
+              <div class="mb-2">
+                <% post.tags.each do |tag| %>
+                  <%= link_to tag.name, tag, class: 'badge bg-secondary text-decoration-none me-1' %>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="text-muted">No posts in this category yet.</p>
+    <% end %>
+  </div>
+  
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Category Info</h5>
+      </div>
+      <div class="card-body">
+        <p><strong>Total Posts:</strong> <%= @category.posts.count %></p>
+        <p><strong>Published Posts:</strong> <%= @category.posts.published.count %></p>
+        <% if @category.children.any? %>
+          <p><strong>Subcategories:</strong> <%= @category.children.count %></p>
+        <% end %>
+        <% if @category.parent %>
+          <p><strong>Parent:</strong> <%= link_to @category.parent.name, @category.parent %></p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -72,7 +72,8 @@ Rails.application.configure do
   # config.action_cable.disable_request_forgery_protection = true
 
   # Raise error when a before_action's only/except options reference missing actions
-  config.action_controller.raise_on_missing_callback_actions = true
+  # Set to false to avoid Devise callback issues in Rails 7.1
+  config.action_controller.raise_on_missing_callback_actions = false
 
   config.action_mailer.default_url_options = { host: 'localhost', port: 3000 }
 end

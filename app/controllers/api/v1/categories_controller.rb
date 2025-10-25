@@ -1,6 +1,6 @@
 class Api::V1::CategoriesController < Api::V1::BaseController
-  skip_before_action :authenticate_api_user!, only: [:index, :show, :tree]
-  before_action :set_category, only: [:show, :update, :destroy]
+  skip_before_action :authenticate_api_user!, only: [:index, :show, :tree, :posts]
+  before_action :set_category, only: [:show, :update, :destroy, :posts]
   before_action :check_admin_permission, only: [:create, :update, :destroy]
   
   # GET /api/v1/categories
@@ -14,7 +14,7 @@ class Api::V1::CategoriesController < Api::V1::BaseController
   
   # GET /api/v1/categories/tree
   def tree
-    @root_categories = Category.roots.includes(:children)
+    @root_categories = Category.root_categories.includes(:children)
     
     render json: {
       categories: @root_categories.map { |category| category_tree_json(category) }

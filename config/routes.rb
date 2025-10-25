@@ -44,6 +44,12 @@ Rails.application.routes.draw do
   
   # Frontend Routes (for testing)
   resources :categories, only: [:index, :show, :new, :create, :edit, :update, :destroy]
+  
+  resources :tags do
+    collection do
+      get :popular
+    end
+  end
 
   resources :posts do
     member do

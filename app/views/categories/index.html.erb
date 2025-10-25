@@ -1,0 +1,67 @@
+<% content_for :title, "Categories" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>Categories</h1>
+  <% if current_user&.admin? %>
+    <%= link_to 'New Category', new_category_path, class: 'btn btn-primary' %>
+  <% end %>
+</div>
+
+<div class="row">
+  <div class="col-md-8">
+    <h3>All Categories</h3>
+    <div class="list-group">
+      <% @categories.each do |category| %>
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-1">
+              <%= link_to category.name, category, class: 'text-decoration-none' %>
+            </h5>
+            <% if category.breadcrumbs.length > 1 %>
+              <small class="text-muted">
+                <% category.breadcrumbs[0..-2].each do |breadcrumb| %>
+                  <%= link_to breadcrumb.name, breadcrumb, class: 'text-muted' %> → 
+                <% end %>
+              </small>
+            <% end %>
+            <small class="text-muted d-block">
+              <%= pluralize(category.posts.count, 'post') %>
+              <% if category.children.any? %>
+                • <%= pluralize(category.children.count, 'subcategory', 'subcategories') %>
+              <% end %>
+            </small>
+          </div>
+          <% if current_user&.admin? %>
+            <div class="btn-group btn-group-sm">
+              <%= link_to 'Edit', edit_category_path(category), class: 'btn btn-outline-secondary' %>
+              <%= link_to 'Delete', category, method: :delete, 
+                          data: { confirm: 'Are you sure?' }, 
+                          class: 'btn btn-outline-danger' %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+  
+  <div class="col-md-4">
+    <h3>Category Tree</h3>
+    <div class="card">
+      <div class="card-body">
+        <% def render_category_tree(categories, level = 0) %>
+          <% categories.each do |category| %>
+            <div style="margin-left: <%= level * 20 %>px;" class="mb-2">
+              <%= link_to category.name, category, class: 'fw-bold text-decoration-none' %>
+              <small class="text-muted">(<%= category.posts.count %>)</small>
+              <% if category.children.any? %>
+                <%= render_category_tree(category.children, level + 1) %>
+              <% end %>
+            </div>
+          <% end %>
+        <% end %>
+        
+        <%= render_category_tree(@root_categories) %>
+      </div>
+    </div>
+  </div>
+</div>

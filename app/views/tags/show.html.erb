@@ -1,0 +1,92 @@
+<% content_for :title, @tag.name %>
+
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><%= link_to 'Tags', tags_path %></li>
+    <li class="breadcrumb-item active" aria-current="page"><%= @tag.name %></li>
+  </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>
+    <span class="badge bg-primary me-2">#</span>
+    <%= @tag.name %>
+  </h1>
+  <% if current_user&.admin? %>
+    <div class="btn-group">
+      <%= link_to 'Edit Tag', edit_tag_path(@tag), class: 'btn btn-outline-secondary' %>
+      <%= link_to 'New Tag', new_tag_path, class: 'btn btn-primary' %>
+    </div>
+  <% end %>
+</div>
+
+<div class="row">
+  <div class="col-md-8">
+    <h3>Posts tagged with "<%= @tag.name %>"</h3>
+    <% if @posts.any? %>
+      <% @posts.each do |post| %>
+        <div class="card mb-3">
+          <div class="card-body">
+            <h5 class="card-title">
+              <%= link_to post.title, post, class: 'text-decoration-none' %>
+              <% if post.featured? %>
+                <span class="badge bg-warning">Featured</span>
+              <% end %>
+            </h5>
+            <p class="card-text text-muted">
+              By <%= post.author.email %> • 
+              <%= time_ago_in_words(post.published_at) %> ago •
+              in <%= link_to post.category.name, post.category, class: 'text-decoration-none' %>
+            </p>
+            <% if post.tags.where.not(id: @tag.id).any? %>
+              <div class="mb-2">
+                <small class="text-muted">Other tags: </small>
+                <% post.tags.where.not(id: @tag.id).each do |tag| %>
+                  <%= link_to tag.name, tag, class: 'badge bg-secondary text-decoration-none me-1' %>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+      
+      <% if @posts.count >= 20 %>
+        <div class="alert alert-info">
+          Showing the 20 most recent posts. There may be more posts with this tag.
+        </div>
+      <% end %>
+    <% else %>
+      <div class="text-center text-muted mt-4">
+        <h4>No posts found</h4>
+        <p>No posts have been tagged with "<%= @tag.name %>" yet.</p>
+      </div>
+    <% end %>
+  </div>
+  
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Tag Statistics</h5>
+      </div>
+      <div class="card-body">
+        <p><strong>Total Usage:</strong> <%= @usage_count %></p>
+        <p><strong>Posts Tagged:</strong> <%= @posts_count %></p>
+        <% user_count = @tag.taggings.where(taggable_type: 'User').count %>
+        <% if user_count > 0 %>
+          <p><strong>Users Tagged:</strong> <%= user_count %></p>
+        <% end %>
+        <p><strong>Created:</strong> <%= @tag.created_at.strftime('%B %d, %Y') %></p>
+      </div>
+    </div>
+    
+    <div class="card mt-3">
+      <div class="card-header">
+        <h5 class="mb-0">Actions</h5>
+      </div>
+      <div class="card-body">
+        <%= link_to 'View All Tags', tags_path, class: 'btn btn-outline-primary btn-sm d-block mb-2' %>
+        <%= link_to 'Popular Tags', popular_tags_path, class: 'btn btn-outline-info btn-sm d-block' %>
+      </div>
+    </div>
+  </div>
+</div>

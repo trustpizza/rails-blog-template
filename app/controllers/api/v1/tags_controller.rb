@@ -1,7 +1,7 @@
 class Api::V1::TagsController < Api::V1::BaseController
-  skip_before_action :authenticate_api_user!, only: [:index, :show]
-  before_action :set_tag, only: [:show, :update, :destroy]
-  before_action :check_admin_permission, only: [:create, :update, :destroy]
+  skip_before_action :authenticate_api_user!, only: [:index, :show, :posts, :popular, :search]
+  before_action :set_tag, only: [:show, :update, :destroy, :posts]
+  before_action :check_admin_permission, only: [:create, :update, :destroy, :bulk_create]
   
   # GET /api/v1/tags
   def index
@@ -18,12 +18,14 @@ class Api::V1::TagsController < Api::V1::BaseController
       @tags = @tags.where(taggings: { taggable_type: params[:taggable_type] })
     end
     
+    # Get total count before pagination
+    total_count = @tags.count.values.sum  # Handle grouped count result
+    
     # Pagination
     page = params[:page]&.to_i || 1
     per_page = [params[:per_page]&.to_i || 20, 100].min
     offset = (page - 1) * per_page
     
-    total_count = @tags.count
     @tags = @tags.limit(per_page).offset(offset)
     
     render json: {
@@ -112,8 +114,7 @@ class Api::V1::TagsController < Api::V1::BaseController
       posts: @posts.map { |post| post_summary_json(post) },
       tag: {
         id: @tag.id,
-        name: @tag.name,
-        slug: @tag.slug
+        name: @tag.name
       },
       meta: {
         count: @posts.count
@@ -213,8 +214,7 @@ class Api::V1::TagsController < Api::V1::BaseController
   def tag_json(tag, include_posts: false, minimal: false)
     data = {
       id: tag.id,
-      name: tag.name,
-      slug: tag.slug
+      name: tag.name
     }
     
     unless minimal

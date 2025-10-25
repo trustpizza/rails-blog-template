@@ -1,0 +1,36 @@
+<% content_for :title, "New Tag" %>
+
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><%= link_to 'Tags', tags_path %></li>
+    <li class="breadcrumb-item active" aria-current="page">New Tag</li>
+  </ol>
+</nav>
+
+<h1>New Tag</h1>
+
+<%= form_with model: @tag, local: true, class: 'row g-3' do |form| %>
+  <% if @tag.errors.any? %>
+    <div class="alert alert-danger">
+      <h4><%= pluralize(@tag.errors.count, "error") %> prohibited this tag from being saved:</h4>
+      <ul class="mb-0">
+        <% @tag.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="col-md-6">
+    <%= form.label :name, class: 'form-label' %>
+    <%= form.text_field :name, class: 'form-control', placeholder: 'Enter tag name' %>
+    <div class="form-text">
+      Tag names will be automatically normalized (lowercase, trimmed).
+    </div>
+  </div>
+
+  <div class="col-12">
+    <%= form.submit 'Create Tag', class: 'btn btn-primary' %>
+    <%= link_to 'Cancel', tags_path, class: 'btn btn-secondary' %>
+  </div>
+<% end %>

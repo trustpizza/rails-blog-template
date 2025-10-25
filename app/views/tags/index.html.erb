@@ -1,0 +1,81 @@
+<% content_for :title, "Tags" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>Tags</h1>
+  <% if current_user&.admin? %>
+    <%= link_to 'New Tag', new_tag_path, class: 'btn btn-primary' %>
+  <% end %>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-8">
+    <%= form_with url: tags_path, method: :get, local: true, class: 'row g-3' do |form| %>
+      <div class="col-auto">
+        <%= form.text_field :search, value: @search_term, placeholder: 'Search tags...', class: 'form-control' %>
+      </div>
+      <div class="col-auto">
+        <%= form.select :taggable_type, 
+                        options_for_select([['All Types', ''], ['Posts', 'Post'], ['Users', 'User']], params[:taggable_type]),
+                        {}, { class: 'form-select' } %>
+      </div>
+      <div class="col-auto">
+        <%= form.submit 'Search', class: 'btn btn-outline-primary' %>
+        <%= link_to 'Clear', tags_path, class: 'btn btn-outline-secondary' %>
+      </div>
+    <% end %>
+  </div>
+  <div class="col-md-4">
+    <%= link_to 'Popular Tags', popular_tags_path, class: 'btn btn-outline-info' %>
+  </div>
+</div>
+
+<% if @search_term.present? %>
+  <div class="alert alert-info">
+    Showing tags matching "<strong><%= @search_term %></strong>"
+  </div>
+<% end %>
+
+<div class="row">
+  <% @tags.each_with_index do |tag, index| %>
+    <div class="col-md-6 col-lg-4 mb-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title d-flex justify-content-between align-items-start">
+            <%= link_to tag.name, tag, class: 'text-decoration-none' %>
+            <span class="badge bg-primary">#<%= index + 1 %></span>
+          </h5>
+          
+          <div class="card-text">
+            <small class="text-muted">
+              Used <%= pluralize(tag.taggings.count, 'time') %>
+            </small>
+            <br>
+            <small class="text-muted">
+              On <%= pluralize(tag.taggings.where(taggable_type: 'Post').count, 'post') %>
+            </small>
+          </div>
+          
+          <% if current_user&.admin? %>
+            <div class="mt-2">
+              <%= link_to 'Edit', edit_tag_path(tag), class: 'btn btn-sm btn-outline-secondary' %>
+              <%= link_to 'Delete', tag, method: :delete, 
+                          data: { confirm: 'Are you sure?' }, 
+                          class: 'btn btn-sm btn-outline-danger' %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<% if @tags.empty? %>
+  <div class="text-center text-muted mt-5">
+    <h3>No tags found</h3>
+    <% if @search_term.present? %>
+      <p>Try adjusting your search criteria.</p>
+    <% else %>
+      <p>No tags have been created yet.</p>
+    <% end %>
+  </div>
+<% end %>
