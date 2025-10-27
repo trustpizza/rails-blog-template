@@ -1,0 +1,18 @@
+<h1><%= @organization.name %></h1>
+
+<p><strong>Description:</strong></p>
+<p><%= @organization.description %></p>
+
+<% if @organization.logo.attached? %>
+  <p><strong>Logo:</strong></p>
+  <%= image_tag @organization.logo, alt: @organization.name, style: "max-width: 200px;" %>
+<% end %>
+
+<p><strong>Users:</strong> <%= @organization.users.count %></p>
+
+<div>
+  <%= link_to 'All Organizations', organizations_path %>
+  <% if current_user.can_manage_organization?(@organization) %>
+    | <%= link_to 'Edit', edit_organization_path(@organization) %>
+  <% end %>
+</div>

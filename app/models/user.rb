@@ -9,7 +9,7 @@ class User < ApplicationRecord
 
   before_validation :assign_role_to_account_owner
 
-
+  belongs_to :organization
   has_many :posts, foreign_key: :author_id, dependent: :destroy
   
   # Scopes for user management
@@ -71,24 +71,41 @@ class User < ApplicationRecord
   
   # Check if user can perform blog actions (for backwards compatibility)
   def can_create_posts?
-    has_any_role_of?('author', 'publisher', 'admin')
+    superadmin? || has_any_role_of?('author', 'publisher', 'admin')
   end
   
   def can_publish_posts?
-    has_any_role_of?('publisher', 'admin')
+    superadmin? || has_any_role_of?('publisher', 'admin')
   end
   
   def can_manage_users?
-    has_role?(:admin)
+    superadmin? || has_role?(:admin)
+  end
+  
+  # Superadmin methods - superadmins have all permissions regardless of organization
+  def superadmin?
+    has_role?(:superadmin)
+  end
+  
+  def can_manage_organization?(org = nil)
+    return true if superadmin?
+    return false unless org || organization
+    
+    target_org = org || organization
+    has_role?(:admin) && organization == target_org
+  end
+  
+  def can_manage_any_organization?
+    superadmin?
   end
   
   # Mapping-specific permissions (examples for future use)
   def can_create_maps?
-    has_any_role_of?('mapper', 'map_reviewer', 'map_admin', 'admin')
+    superadmin? || has_any_role_of?('mapper', 'map_reviewer', 'map_admin', 'admin')
   end
   
   def can_approve_maps?
-    has_any_role_of?('map_reviewer', 'map_admin', 'admin')
+    superadmin? || has_any_role_of?('map_reviewer', 'map_admin', 'admin')
   end
   
   # Get all available roles for this user type

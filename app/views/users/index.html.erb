@@ -19,9 +19,16 @@
                       ['Viewers', 'viewer'],
                       ['Authors', 'author'],
                       ['Publishers', 'publisher'],
-                      ['Admins', 'admin']
+                      ['Admins', 'admin'],
+                      ['Superadmins', 'superadmin']
                     ], params[:role]),
                     { include_blank: false } %>
+    
+    <% if current_user.superadmin? %>
+      <%= form.select :organization_id,
+                      options_from_collection_for_select(Organization.all, :id, :name, params[:organization_id]),
+                      { prompt: 'All Organizations' } %>
+    <% end %>
     
     <%= form.submit "Filter" %>
     <%= link_to "Clear", users_path %>
@@ -38,6 +45,9 @@
       <tr>
         <th>Email</th>
         <th>Role</th>
+        <% if current_user.superadmin? %>
+        <th>Organization</th>
+        <% end %>
         <th>Status</th>
         <th>Posts</th>
         <th>Joined</th>
@@ -54,6 +64,9 @@
             <% end %>
           </td>
           <td><%= user.role.capitalize %></td>
+          <% if current_user.superadmin? %>
+          <td><%= link_to user.organization.name, organization_path(user.organization) %></td>
+          <% end %>
           <td><%= render 'users/status', user: user %></td>
           <td><%= user.posts.count %></td>
           <td><%= user.created_at.strftime("%B %d, %Y") %></td>

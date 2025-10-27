@@ -8,6 +8,7 @@ puts
 # Load individual seed files in order
 seed_files = [
   'roles',
+  'organizations',
   'users', 
   'categories',
   'tags',
@@ -24,6 +25,7 @@ puts "✅ Database seeding completed!"
 puts
 puts "Summary:"
 puts "  Roles: #{Role.count}"
+puts "  Organizations: #{Organization.count}"
 puts "  Users: #{User.count}"
 puts "  Categories: #{Category.count}"
 puts "  Tags: #{Tag.count}"

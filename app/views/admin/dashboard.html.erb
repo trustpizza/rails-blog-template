@@ -1,5 +1,29 @@
 <h1>Admin Dashboard</h1>
 
+<% if current_user.superadmin? %>
+  <div style="background-color: #f0f8ff; padding: 15px; margin-bottom: 20px; border: 1px solid #007acc; border-radius: 5px;">
+    <h3>Superadmin Mode</h3>
+    <p>You have access to all organizations and system-wide management.</p>
+    
+    <h4>Organization Selection</h4>
+    <%= form_with url: admin_path, method: :get, local: true do |form| %>
+      <%= form.label :organization_id, "Select Organization to View:" %>
+      <%= form.select :organization_id, 
+          options_from_collection_for_select(Organization.all, :id, :name, params[:organization_id]), 
+          { prompt: "All Organizations" },
+          { onchange: "this.form.submit();" } %>
+      <%= form.submit "View Organization", style: "margin-left: 10px;" %>
+    <% end %>
+    
+    <% if params[:organization_id].present? %>
+      <% @selected_org = Organization.find(params[:organization_id]) %>
+      <p><strong>Currently viewing:</strong> <%= @selected_org.name %></p>
+    <% else %>
+      <p><strong>Currently viewing:</strong> All Organizations (System-wide view)</p>
+    <% end %>
+  </div>
+<% end %>
+
 <h2>System Statistics</h2>
 <table>
   <thead>
@@ -41,6 +65,12 @@
       <td>Tags</td>
       <td><%= @stats[:total_tags] %></td>
     </tr>
+    <% if current_user.superadmin? %>
+    <tr>
+      <td>Organizations</td>
+      <td><%= @stats[:total_organizations] || Organization.count %></td>
+    </tr>
+    <% end %>
   </tbody>
 </table>
 
@@ -55,6 +85,10 @@
   <%= link_to "Manage Tags", tags_path %>
   |
   <%= link_to "View Drafts", drafts_posts_path %>
+  <% if current_user.superadmin? %>
+  |
+  <%= link_to "Manage Organizations", organizations_path %>
+  <% end %>
 </p>
 
 <h2>Recent Users</h2>
@@ -64,6 +98,9 @@
       <tr>
         <th>Email</th>
         <th>Role</th>
+        <% if current_user.superadmin? %>
+        <th>Organization</th>
+        <% end %>
         <th>Status</th>
         <th>Joined</th>
         <th>Actions</th>
@@ -74,6 +111,9 @@
         <tr>
           <td><%= link_to user.email, user %></td>
           <td><%= user.role.capitalize %></td>
+          <% if current_user.superadmin? %>
+          <td><%= link_to user.organization.name, organization_path(user.organization) %></td>
+          <% end %>
           <td><%= render 'users/status', user: user %></td>
           <td><%= user.created_at.strftime("%B %d, %Y") %></td>
           <td>

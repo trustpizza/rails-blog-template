@@ -11,6 +11,10 @@
     <td><%= @user.role.capitalize %></td>
   </tr>
   <tr>
+    <td><strong>Organization:</strong></td>
+    <td><%= link_to @user.organization.name, organization_path(@user.organization) %></td>
+  </tr>
+  <tr>
     <td><strong>Status:</strong></td>
     <td id="user_<%= @user.id %>_status">
       <%= render 'users/status', user: @user %>

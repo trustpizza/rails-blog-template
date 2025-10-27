@@ -25,14 +25,18 @@
           |
           <%= link_to "Drafts", drafts_posts_path %>
         <% end %>
-        <% if current_user&.has_role?(:admin) %>
+        <% if current_user&.can_manage_users? %>
           |
           <%= link_to "Admin", admin_path %>
+        <% end %>
+        <% if current_user&.superadmin? %>
+          |
+          <%= link_to "Organizations", organizations_path %>
         <% end %>
         
         <% if user_signed_in? %>
           |
-          User: <%= current_user.email %> (<%= current_user.role.capitalize %>)
+          User: <%= current_user.email %> (<%= current_user.role.capitalize %>) - <%= current_user.organization.name %>
           |
           <%= link_to "Profile", edit_user_registration_path %>
           |

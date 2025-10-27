@@ -5,7 +5,13 @@ class UsersController < ApplicationController
   
   # GET /users
   def index
-    @users = User.includes(:posts)
+    # Scope users based on permissions
+    if current_user.superadmin?
+      @users = User.includes(:posts, :organization)
+    else
+      # Regular admin - only users from their organization
+      @users = current_user.organization.users.includes(:posts)
+    end
     
     # Filter by status if specified
     case params[:status]
@@ -18,6 +24,11 @@ class UsersController < ApplicationController
     # Filter by role if specified
     if params[:role].present? && User.roles.key?(params[:role])
       @users = @users.where(role: params[:role])
+    end
+    
+    # Filter by organization if superadmin
+    if current_user.superadmin? && params[:organization_id].present?
+      @users = @users.where(organization_id: params[:organization_id])
     end
     
     # Search functionality
@@ -102,7 +113,7 @@ class UsersController < ApplicationController
   end
   
   def require_admin
-    unless current_user&.has_role?(:admin)
+    unless current_user&.can_manage_users?
       redirect_to root_path, alert: 'Access denied. Admin privileges required.'
     end
   end
