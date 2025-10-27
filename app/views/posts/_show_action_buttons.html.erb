@@ -1,0 +1,11 @@
+<% if can_publish_posts? %>
+  <% if post.published? %>
+    <%= link_to "Unpublish", unpublish_post_path(post), 
+               data: { turbo_method: :patch, turbo_confirm: defined?(show_page) && show_page ? "Are you sure you want to unpublish this post?" : nil },
+               class: defined?(show_page) && show_page ? "btn btn-warning" : nil %>
+  <% else %>
+    <%= link_to (defined?(show_page) && show_page ? "Publish Now" : "Publish"), publish_post_path(post), 
+               data: { turbo_method: :patch }, 
+               class: defined?(show_page) && show_page ? "btn btn-success" : nil %>
+  <% end %>
+<% end %>

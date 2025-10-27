@@ -116,7 +116,7 @@ class PostsController < ApplicationController
         format.turbo_stream { 
           render turbo_stream: [
             turbo_stream.update("post_#{@post.id}_status", partial: 'posts/status', locals: { post: @post }),
-            turbo_stream.update("post_#{@post.id}_actions", partial: 'posts/action_buttons', locals: { post: @post })
+            turbo_stream.update("post_#{@post.id}_actions", partial: 'posts/show_action_buttons', locals: { post: @post, show_page: true })
           ]
         }
       end
@@ -138,7 +138,7 @@ class PostsController < ApplicationController
         format.turbo_stream { 
           render turbo_stream: [
             turbo_stream.update("post_#{@post.id}_status", partial: 'posts/status', locals: { post: @post }),
-            turbo_stream.update("post_#{@post.id}_actions", partial: 'posts/action_buttons', locals: { post: @post })
+            turbo_stream.update("post_#{@post.id}_actions", partial: 'posts/show_action_buttons', locals: { post: @post, show_page: true })
           ]
         }
       end

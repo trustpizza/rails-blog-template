@@ -20,7 +20,7 @@
       <div class="author-date">
         <span class="author">By <%= @post.author.email %></span>
         <span class="separator">•</span>
-        <span class="date">
+        <span class="date" id="post_<%= @post.id %>_status">
           <% if @post.published? %>
             Published <%= @post.published_at.strftime("%B %d, %Y") %>
           <% else %>
@@ -40,16 +40,9 @@
       <div class="post-actions">
         <%= link_to "Edit Post", edit_post_path(@post), class: "btn btn-secondary" %>
         
-        <% if can_publish_posts? %>
-          <% if @post.published? %>
-            <%= link_to "Unpublish", unpublish_post_path(@post), 
-                       data: { turbo_method: :patch, turbo_confirm: "Are you sure you want to unpublish this post?" },
-                       class: "btn btn-warning" %>
-          <% else %>
-            <%= link_to "Publish Now", publish_post_path(@post), 
-                       data: { turbo_method: :patch }, class: "btn btn-success" %>
-          <% end %>
-        <% end %>
+        <span id="post_<%= @post.id %>_actions">
+          <%= render 'posts/show_action_buttons', post: @post, show_page: true %>
+        </span>
         
         <% if current_user.has_role?(:admin) || @post.author == current_user %>
           <%= link_to "Delete", @post, 

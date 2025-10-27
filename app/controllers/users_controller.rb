@@ -53,7 +53,6 @@ class UsersController < ApplicationController
     
     if @user.update(user_params.except(:role))
       redirect_to @user, notice: 'User was successfully updated.'
-      redirect_to @user, notice: 'User was successfully updated.'
     else
       render :edit
     end
