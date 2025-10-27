@@ -149,7 +149,7 @@ class Api::V1::UsersController < Api::V1::BaseController
   end
   
   def require_admin
-    unless current_user&.admin?
+    unless current_user&.has_role?(:admin)
       render json: {
         error: {
           type: 'Forbidden',

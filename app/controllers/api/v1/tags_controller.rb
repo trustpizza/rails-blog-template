@@ -260,6 +260,6 @@ class Api::V1::TagsController < Api::V1::BaseController
         type: 'Forbidden',
         message: 'Only administrators can manage tags'
       }
-    }, status: :forbidden unless current_user&.admin?
+    }, status: :forbidden unless current_user&.has_role?(:admin)
   end
 end

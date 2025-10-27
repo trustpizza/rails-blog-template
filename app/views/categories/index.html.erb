@@ -2,7 +2,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
   <h1>Categories</h1>
-  <% if current_user&.admin? %>
+  <% if current_user&.has_role?(:admin) %>
     <%= link_to 'New Category', new_category_path, class: 'btn btn-primary' %>
   <% end %>
 </div>
@@ -31,7 +31,7 @@
               <% end %>
             </small>
           </div>
-          <% if current_user&.admin? %>
+          <% if current_user&.has_role?(:admin) %>
             <div class="btn-group btn-group-sm">
               <%= link_to 'Edit', edit_category_path(category), class: 'btn btn-outline-secondary' %>
               <%= link_to 'Delete', category, method: :delete, 

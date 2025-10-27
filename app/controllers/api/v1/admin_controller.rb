@@ -27,7 +27,7 @@ class Api::V1::AdminController < Api::V1::BaseController
   private
   
   def require_admin
-    unless current_user&.admin?
+    unless current_user&.has_role?(:admin)
       render json: {
         error: {
           type: 'Forbidden',

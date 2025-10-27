@@ -45,7 +45,7 @@ class Api::V1::PostsController < Api::V1::BaseController
   
   # GET /api/v1/posts/drafts
   def drafts
-    @posts = if current_user.admin? || current_user.publisher?
+    @posts = if current_user.can_publish_posts?
                Post.drafts.includes(:author, :category, :tags)
              else
                current_user.posts.drafts.includes(:category, :tags)
@@ -149,7 +149,7 @@ class Api::V1::PostsController < Api::V1::BaseController
     permitted = [:title, :category_id, tag_names: []]
     
     # Only publishers and admins can set publishing fields
-    if current_user.publisher? || current_user.admin?
+    if current_user.can_publish_posts?
       permitted += [:published, :featured, :published_at]
     end
     
@@ -196,7 +196,7 @@ class Api::V1::PostsController < Api::V1::BaseController
   end
   
   def check_author_permission
-    unless current_user&.author? || current_user&.publisher? || current_user&.admin?
+    unless current_user&.can_create_posts?
       render json: {
         error: {
           type: 'Forbidden',
@@ -207,7 +207,7 @@ class Api::V1::PostsController < Api::V1::BaseController
   end
   
   def check_publisher_permission
-    unless current_user&.publisher? || current_user&.admin?
+    unless current_user&.can_publish_posts?
       render json: {
         error: {
           type: 'Forbidden',
@@ -219,8 +219,8 @@ class Api::V1::PostsController < Api::V1::BaseController
   
   def can_edit_post?(post)
     return false unless current_user
-    return true if current_user.admin? || current_user.publisher?
-    return true if current_user.author? && post.author == current_user
+    return true if current_user.can_publish_posts?
+    return true if current_user.can_create_posts? && post.author == current_user
     false
   end
   

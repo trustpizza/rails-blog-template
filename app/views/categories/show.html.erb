@@ -14,7 +14,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
   <h1><%= @category.name %></h1>
-  <% if current_user&.admin? %>
+  <% if current_user&.has_role?(:admin) %>
     <div class="btn-group">
       <%= link_to 'Edit Category', edit_category_path(@category), class: 'btn btn-outline-secondary' %>
       <%= link_to 'New Category', new_category_path, class: 'btn btn-primary' %>

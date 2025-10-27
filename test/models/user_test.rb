@@ -39,31 +39,31 @@ class UserTest < ActiveSupport::TestCase
 
   # Test role methods
   test "should correctly identify admin users" do
-    assert users(:admin).admin?
-    assert_not users(:author).admin?
-    assert_not users(:publisher).admin?
-    assert_not users(:viewer).admin?
+    assert users(:admin).has_role?(:admin)
+    assert_not users(:author).has_role?(:admin)
+    assert_not users(:publisher).has_role?(:admin)
+    assert_not users(:viewer).has_role?(:admin)
   end
 
   test "should correctly identify publisher users" do
-    assert users(:publisher).publisher?
-    assert_not users(:admin).publisher?
-    assert_not users(:author).publisher?
-    assert_not users(:viewer).publisher?
+    assert users(:publisher).has_role?(:publisher)
+    assert_not users(:admin).has_role?(:publisher)
+    assert_not users(:author).has_role?(:publisher)
+    assert_not users(:viewer).has_role?(:publisher)
   end
 
   test "should correctly identify author users" do
-    assert users(:author).author?
-    assert_not users(:admin).author?
-    assert_not users(:publisher).author?
-    assert_not users(:viewer).author?
+    assert users(:author).has_role?(:author)
+    assert_not users(:admin).has_role?(:author)
+    assert_not users(:publisher).has_role?(:author)
+    assert_not users(:viewer).has_role?(:author)
   end
 
   test "should correctly identify viewer users" do
-    assert users(:viewer).viewer?
-    assert_not users(:admin).viewer?
-    assert_not users(:publisher).viewer?
-    assert_not users(:author).viewer?
+    assert users(:viewer).has_role?(:viewer)
+    assert_not users(:admin).has_role?(:viewer)
+    assert_not users(:publisher).has_role?(:viewer)
+    assert_not users(:author).has_role?(:viewer)
   end
 
   # Test post associations

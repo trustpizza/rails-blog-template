@@ -43,7 +43,7 @@ class PostsController < ApplicationController
   def drafts
     # Publishers and admins can see all drafts to review and publish
     # Authors can only see their own drafts
-    if current_user.publisher? || current_user.admin?
+    if current_user.can_publish_posts?
       @posts = Post.drafts.includes(:author, :category, :tags)
     else
       @posts = current_user.posts.drafts.includes(:category, :tags)

@@ -115,7 +115,7 @@
   <% end %>
 
   <!-- Danger Zone -->
-  <% if current_user.admin? || @post.author == current_user %>
+  <% if current_user.has_role?(:admin) || @post.author == current_user %>
     <div class="danger-zone">
       <h3>Danger Zone</h3>
       <p>Deleting a post is permanent and cannot be undone.</p>

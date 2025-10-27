@@ -163,6 +163,6 @@ class Api::V1::CategoriesController < Api::V1::BaseController
         type: 'Forbidden',
         message: 'Only administrators can manage categories'
       }
-    }, status: :forbidden unless current_user&.admin?
+    }, status: :forbidden unless current_user&.has_role?(:admin)
   end
 end

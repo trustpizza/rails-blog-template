@@ -4,7 +4,7 @@
   <div class="header-content">
     <h1>Blog Posts</h1>
     
-    <% if user_signed_in? && (current_user.author? || current_user.publisher? || current_user.admin?) %>
+    <% if user_signed_in? && current_user.can_create_posts? %>
       <div class="author-actions">
         <%= link_to "New Post", new_post_path, class: "btn btn-primary" %>
         <%= link_to "My Drafts", drafts_posts_path, class: "btn btn-secondary" %>
@@ -146,7 +146,7 @@
           Try removing some filters or 
           <%= link_to "view all posts", posts_path %>.
         <% else %>
-          <% if user_signed_in? && (current_user.author? || current_user.publisher? || current_user.admin?) %>
+          <% if user_signed_in? && current_user.can_create_posts? %>
             <%= link_to "Create the first post", new_post_path, class: "btn btn-primary" %>
           <% else %>
             Check back later for new content!

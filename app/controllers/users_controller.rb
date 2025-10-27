@@ -119,7 +119,7 @@ class UsersController < ApplicationController
   end
   
   def require_admin
-    unless current_user&.admin?
+    unless current_user&.has_role?(:admin)
       redirect_to root_path, alert: 'Access denied. Admin privileges required.'
     end
   end

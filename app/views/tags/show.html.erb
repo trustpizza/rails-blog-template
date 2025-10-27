@@ -12,7 +12,7 @@
     <span class="badge bg-primary me-2">#</span>
     <%= @tag.name %>
   </h1>
-  <% if current_user&.admin? %>
+  <% if current_user&.has_role?(:admin) %>
     <div class="btn-group">
       <%= link_to 'Edit Tag', edit_tag_path(@tag), class: 'btn btn-outline-secondary' %>
       <%= link_to 'New Tag', new_tag_path, class: 'btn btn-primary' %>
