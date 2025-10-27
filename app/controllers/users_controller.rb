@@ -72,49 +72,23 @@ class UsersController < ApplicationController
   # PATCH /users/1/activate
   def activate
     if @user == current_user
-      respond_to do |format|
-        format.html { redirect_to users_path, alert: 'You cannot change your own account status.' }
-        format.json { render json: { error: 'You cannot change your own account status.' }, status: :forbidden }
-        format.turbo_stream { render turbo_stream: turbo_stream.replace("user_#{@user.id}_status", partial: 'users/status_error', locals: { user: @user, error: 'You cannot change your own account status.' }) }
-      end
+      redirect_to users_path, alert: 'You cannot change your own account status.'
       return
     end
     
     @user.activate!
-    respond_to do |format|
-      format.html { redirect_to @user, notice: 'User account has been activated.' }
-      format.json { render json: { status: 'activated', message: 'User account has been activated.', user: { id: @user.id, email: @user.email, active: @user.active } } }
-      format.turbo_stream { 
-        render turbo_stream: [
-          turbo_stream.update("user_#{@user.id}_status", partial: 'users/status', locals: { user: @user }),
-          turbo_stream.update("user_#{@user.id}_actions", partial: 'users/action_buttons', locals: { user: @user })
-        ]
-      }
-    end
+    redirect_to @user, notice: 'User account has been activated.'
   end
   
   # PATCH /users/1/deactivate
   def deactivate
     if @user == current_user
-      respond_to do |format|
-        format.html { redirect_to users_path, alert: 'You cannot change your own account status.' }
-        format.json { render json: { error: 'You cannot change your own account status.' }, status: :forbidden }
-        format.turbo_stream { render turbo_stream: turbo_stream.replace("user_#{@user.id}_status", partial: 'users/status_error', locals: { user: @user, error: 'You cannot change your own account status.' }) }
-      end
+      redirect_to users_path, alert: 'You cannot change your own account status.'
       return
     end
     
     @user.deactivate!
-    respond_to do |format|
-      format.html { redirect_to @user, notice: 'User account has been deactivated.' }
-      format.json { render json: { status: 'deactivated', message: 'User account has been deactivated.', user: { id: @user.id, email: @user.email, active: @user.active } } }
-      format.turbo_stream { 
-        render turbo_stream: [
-          turbo_stream.update("user_#{@user.id}_status", partial: 'users/status', locals: { user: @user }),
-          turbo_stream.update("user_#{@user.id}_actions", partial: 'users/action_buttons', locals: { user: @user })
-        ]
-      }
-    end
+    redirect_to @user, notice: 'User account has been deactivated.'
   end
   
   private

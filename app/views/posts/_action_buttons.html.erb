@@ -1,7 +1,5 @@
 <% if can_publish_posts? && !post.published? %>
-  | <%= link_to "Publish", publish_post_path(post), 
-                data: { turbo_method: :patch } %>
+  | <%= link_to "Publish", publish_post_path(post), data: { turbo_method: :patch } %>
 <% else %>
-  | <%= link_to "Unpublish", unpublish_post_path(post), 
-                data: { turbo_method: :patch } %>
+  | <%= link_to "Unpublish", unpublish_post_path(post), data: { turbo_method: :patch } %>
 <% end %>

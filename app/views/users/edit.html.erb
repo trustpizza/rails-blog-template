@@ -1,5 +1,26 @@
 <h1>Edit User: <%= @user.email %></h1>
 
+<!-- User Status and Quick Actions -->
+<div class="user-info">
+  <p>
+    <strong>Current Status:</strong> 
+    <span id="user_<%= @user.id %>_status">
+      <%= render 'users/status', user: @user %>
+    </span>
+  </p>
+  
+  <% unless @user == current_user %>
+    <div class="quick-actions">
+      <strong>Quick Actions:</strong>
+      <span id="user_<%= @user.id %>_actions">
+        <%= render 'users/action_buttons', user: @user %>
+      </span>
+    </div>
+  <% end %>
+</div>
+
+<hr>
+
 <%= form_with model: @user, local: true do |form| %>
   <% if @user.errors.any? %>
     <div>

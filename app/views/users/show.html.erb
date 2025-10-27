@@ -12,12 +12,8 @@
   </tr>
   <tr>
     <td><strong>Status:</strong></td>
-    <td>
-      <% if @user.active? %>
-        <span style="color: green;">Active</span>
-      <% else %>
-        <span style="color: red;">Inactive</span>
-      <% end %>
+    <td id="user_<%= @user.id %>_status">
+      <%= render 'users/status', user: @user %>
     </td>
   </tr>
   <tr>
@@ -34,15 +30,15 @@
 <table>
   <tr>
     <td><strong>Total Posts:</strong></td>
-    <td><%= @user.posts.count %></td>
+    <td id="user_<%= @user.id %>_total_posts"><%= @user.posts.count %></td>
   </tr>
   <tr>
     <td><strong>Published Posts:</strong></td>
-    <td><%= @user.posts.published.count %></td>
+    <td id="user_<%= @user.id %>_published_posts"><%= @user.posts.published.count %></td>
   </tr>
   <tr>
     <td><strong>Draft Posts:</strong></td>
-    <td><%= @user.posts.drafts.count %></td>
+    <td id="user_<%= @user.id %>_draft_posts"><%= @user.posts.drafts.count %></td>
   </tr>
 </table>
 
@@ -50,15 +46,11 @@
 <p>
   <%= link_to "Edit User", edit_user_path(@user) %>
   
+  <span id="user_<%= @user.id %>_actions">
+    <%= render 'users/action_buttons', user: @user %>
+  </span>
+  
   <% unless @user == current_user %>
-    <% if @user.active? %>
-      | <%= link_to "Deactivate Account", deactivate_user_path(@user), 
-                    data: { turbo_method: :patch, turbo_confirm: "Deactivate #{@user.email}?" } %>
-    <% else %>
-      | <%= link_to "Activate Account", activate_user_path(@user), 
-                    data: { turbo_method: :patch } %>
-    <% end %>
-    
     | <%= link_to "Delete User", @user, 
                   data: { turbo_method: :delete, turbo_confirm: "Delete #{@user.email}? This cannot be undone." } %>
   <% end %>
@@ -81,15 +73,16 @@
         <tr>
           <td><%= link_to post.title, post %></td>
           <td><%= post.category&.name || "Uncategorized" %></td>
-          <td><%= post.published? ? "Published" : "Draft" %></td>
+          <td id="post_<%= post.id %>_status">
+            <%= render 'posts/status', post: post %>
+          </td>
           <td><%= post.created_at.strftime("%B %d, %Y") %></td>
           <td>
             <%= link_to "View", post %>
             | <%= link_to "Edit", edit_post_path(post) %>
-            <% if can_publish_posts? && !post.published? %>
-              | <%= link_to "Publish", publish_post_path(post), 
-                            data: { turbo_method: :patch } %>
-            <% end %>
+            <span id="post_<%= post.id %>_actions">
+              <%= render 'posts/action_buttons', post: post %>
+            </span>
           </td>
         </tr>
       <% end %>

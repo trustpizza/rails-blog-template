@@ -106,7 +106,7 @@
                        method: :patch, class: "btn btn-warning",
                        confirm: "Are you sure you want to unpublish this post?" %>
           <% else %>
-            <%= link_to "Publish Now", publish_post_path(@post), 
+            <%= link_to "Publish", publish_post_path(@post), 
                        method: :patch, class: "btn btn-success" %>
           <% end %>
         </div>

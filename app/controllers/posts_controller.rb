@@ -110,44 +110,18 @@ class PostsController < ApplicationController
   # PATCH /posts/1/publish
   def publish
     if @post.publish!
-      respond_to do |format|
-        format.html { redirect_to @post, notice: 'Post was successfully published.' }
-        format.json { render json: { status: 'published', message: 'Post was successfully published.', post: { id: @post.id, title: @post.title, published: @post.published } } }
-        format.turbo_stream { 
-          render turbo_stream: [
-            turbo_stream.update("post_#{@post.id}_status", partial: 'posts/status', locals: { post: @post }),
-            turbo_stream.update("post_#{@post.id}_actions", partial: 'posts/show_action_buttons', locals: { post: @post, show_page: true })
-          ]
-        }
-      end
+      redirect_to @post, notice: 'Post was successfully published.'
     else
-      respond_to do |format|
-        format.html { redirect_to @post, alert: 'Failed to publish post.' }
-        format.json { render json: { error: 'Failed to publish post.' }, status: :unprocessable_entity }
-        format.turbo_stream { render turbo_stream: turbo_stream.replace("post_#{@post.id}_status", partial: 'posts/status_error', locals: { post: @post, error: 'Failed to publish post.' }) }
-      end
+      redirect_to @post, alert: 'Failed to publish post.'
     end
   end
 
   # PATCH /posts/1/unpublish
   def unpublish
     if @post.unpublish!
-      respond_to do |format|
-        format.html { redirect_to @post, notice: 'Post was successfully unpublished.' }
-        format.json { render json: { status: 'unpublished', message: 'Post was successfully unpublished.', post: { id: @post.id, title: @post.title, published: @post.published } } }
-        format.turbo_stream { 
-          render turbo_stream: [
-            turbo_stream.update("post_#{@post.id}_status", partial: 'posts/status', locals: { post: @post }),
-            turbo_stream.update("post_#{@post.id}_actions", partial: 'posts/show_action_buttons', locals: { post: @post, show_page: true })
-          ]
-        }
-      end
+      redirect_to @post, notice: 'Post was successfully unpublished.'
     else
-      respond_to do |format|
-        format.html { redirect_to @post, alert: 'Failed to unpublish post.' }
-        format.json { render json: { error: 'Failed to unpublish post.' }, status: :unprocessable_entity }
-        format.turbo_stream { render turbo_stream: turbo_stream.replace("post_#{@post.id}_status", partial: 'posts/status_error', locals: { post: @post, error: 'Failed to unpublish post.' }) }
-      end
+      redirect_to @post, alert: 'Failed to unpublish post.'
     end
   end
 
