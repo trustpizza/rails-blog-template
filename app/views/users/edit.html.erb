@@ -21,12 +21,7 @@
     <p>
       <%= form.label :role %>
       <%= form.select :role, 
-                      options_for_select([
-                        ['Viewer', 'viewer'],
-                        ['Author', 'author'],
-                        ['Publisher', 'publisher'],
-                        ['Admin', 'admin']
-                      ], @user.role),
+                      options_for_select(available_roles, @user.role),
                       { include_blank: false } %>
     </p>
 

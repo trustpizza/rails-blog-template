@@ -46,7 +46,13 @@ class UsersController < ApplicationController
       params[:user].delete(:active)
     end
     
-    if @user.update(user_params)
+    # Handle role updates with Rolify
+    if params[:user][:role].present? && @user != current_user
+      @user.assign_role(params[:user][:role])
+    end
+    
+    if @user.update(user_params.except(:role))
+      redirect_to @user, notice: 'User was successfully updated.'
       redirect_to @user, notice: 'User was successfully updated.'
     else
       render :edit
@@ -117,4 +123,10 @@ class UsersController < ApplicationController
       redirect_to root_path, alert: 'Access denied. Admin privileges required.'
     end
   end
+  
+  def available_roles
+    Role.all.pluck(:name).map { |role| [role.humanize, role] }
+  end
+  
+  helper_method :available_roles
 end

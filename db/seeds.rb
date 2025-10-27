@@ -2,21 +2,27 @@
 # development, test). The code here should be idempotent so that it can be executed at any point in every environment.
 # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
 
+# Create default roles
+default_roles = %w[admin publisher author viewer mapper map_reviewer map_admin]
+default_roles.each do |role_name|
+  Role.find_or_create_by(name: role_name)
+end
+
 # Create sample users
 admin = User.find_or_create_by!(email: 'admin@example.com') do |user|
   user.password = 'password'
-  user.role = 'admin'
 end
+admin.assign_role('admin')
 
 author = User.find_or_create_by!(email: 'author@example.com') do |user|
   user.password = 'password'
-  user.role = 'author'
 end
+author.assign_role('author')
 
 publisher = User.find_or_create_by!(email: 'publisher@example.com') do |user|
   user.password = 'password'
-  user.role = 'publisher'
 end
+publisher.assign_role('publisher')
 
 # Create nested categories
 sports = Category.find_or_create_by!(name: 'Sports', slug: 'sports')

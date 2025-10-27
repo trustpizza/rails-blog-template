@@ -1,12 +1,14 @@
 class User < ApplicationRecord
+  rolify
   include Taggable
   
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
-  devise :database_authenticatable, :registerable,
+  devise :invitable, :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
 
-  enum role: { viewer: 0, author: 1, publisher: 2, admin: 3 }, _default: 'viewer'
+  before_validation :assign_role_to_account_owner
+
 
   has_many :posts, foreign_key: :author_id, dependent: :destroy
   
@@ -48,7 +50,86 @@ class User < ApplicationRecord
     active? ? super : :account_inactive
   end
   
+  # Dynamic role methods following the Medium post pattern
+  def role
+    roles.first&.name || 'viewer'
+  end
+  
+  def role=(role_name)
+    assign_role(role_name)
+  end
+  
+  # Dynamic role checking method - use this instead of individual role methods
+  def has_role_of?(role_name)
+    has_role?(role_name.to_sym)
+  end
+  
+  # Check if user has any of the specified roles
+  def has_any_role_of?(*role_names)
+    role_names.any? { |role| has_role?(role.to_sym) }
+  end
+  
+  # Check if user can perform blog actions (for backwards compatibility)
+  def can_create_posts?
+    has_any_role_of?('author', 'publisher', 'admin')
+  end
+  
+  def can_publish_posts?
+    has_any_role_of?('publisher', 'admin')
+  end
+  
+  def can_manage_users?
+    has_role?(:admin)
+  end
+  
+  # Mapping-specific permissions (examples for future use)
+  def can_create_maps?
+    has_any_role_of?('mapper', 'map_reviewer', 'map_admin', 'admin')
+  end
+  
+  def can_approve_maps?
+    has_any_role_of?('map_reviewer', 'map_admin', 'admin')
+  end
+  
+  # Get all available roles for this user type
+  def available_roles
+    Role.all.pluck(:name).uniq
+  end
+  
+  # Assign a single role (removing others)
+  def assign_role(role_name)
+    return if role_name.blank?
+    
+    # Remove all existing roles
+    roles.clear
+    
+    # Add the new role
+    add_role(role_name.to_sym)
+  end
+  
+  # Add role without removing others (for multiple roles)
+  def add_user_role(role_name)
+    add_role(role_name.to_sym) unless has_role?(role_name.to_sym)
+  end
+  
+  # Remove specific role
+  def remove_user_role(role_name)
+    remove_role(role_name.to_sym) if has_role?(role_name.to_sym)
+  end
+  
+  # Get user's roles as array of strings
+  def user_roles
+    roles.pluck(:name)
+  end
+  
   private
+
+  def assign_role_to_account_owner
+    # Default to viewer role unless invited with a specific role
+    if self.new_record? && !has_any_role?
+      add_role(:viewer)
+    end
+  end
   
   def generate_api_token
     self.api_token = generate_unique_token

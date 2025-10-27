@@ -21,11 +21,11 @@
         <%= link_to "Categories", categories_path %>
         |
         <%= link_to "Tags", tags_path %>
-        <% if current_user&.author? || current_user&.publisher? || current_user&.admin? %>
+        <% if current_user&.can_create_posts? %>
           |
           <%= link_to "Drafts", drafts_posts_path %>
         <% end %>
-        <% if current_user&.admin? %>
+        <% if current_user&.has_role?(:admin) %>
           |
           <%= link_to "Admin", admin_path %>
         <% end %>
