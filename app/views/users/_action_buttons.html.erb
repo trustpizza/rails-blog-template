@@ -1,0 +1,9 @@
+<% unless user == current_user %>
+  <% if user.active? %>
+    | <%= link_to "Deactivate", deactivate_user_path(user), 
+                  data: { turbo_method: :patch, turbo_confirm: "Deactivate this user?" } %>
+  <% else %>
+    | <%= link_to "Activate", activate_user_path(user), 
+                  data: { turbo_method: :patch } %>
+  <% end %>
+<% end %>

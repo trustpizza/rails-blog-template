@@ -1,0 +1,7 @@
+<div id="post_<%= post.id %>_status" class="status-indicator">
+  <% if post.published? %>
+    <span class="badge badge-success">Published</span>
+  <% else %>
+    <span class="badge badge-draft">Draft</span>
+  <% end %>
+</div>

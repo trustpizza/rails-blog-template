@@ -85,7 +85,12 @@ class UsersController < ApplicationController
     respond_to do |format|
       format.html { redirect_to @user, notice: 'User account has been activated.' }
       format.json { render json: { status: 'activated', message: 'User account has been activated.', user: { id: @user.id, email: @user.email, active: @user.active } } }
-      format.turbo_stream { render turbo_stream: turbo_stream.replace("user_#{@user.id}_status", partial: 'users/status', locals: { user: @user }) }
+      format.turbo_stream { 
+        render turbo_stream: [
+          turbo_stream.update("user_#{@user.id}_status", partial: 'users/status', locals: { user: @user }),
+          turbo_stream.update("user_#{@user.id}_actions", partial: 'users/action_buttons', locals: { user: @user })
+        ]
+      }
     end
   end
   
@@ -104,7 +109,12 @@ class UsersController < ApplicationController
     respond_to do |format|
       format.html { redirect_to @user, notice: 'User account has been deactivated.' }
       format.json { render json: { status: 'deactivated', message: 'User account has been deactivated.', user: { id: @user.id, email: @user.email, active: @user.active } } }
-      format.turbo_stream { render turbo_stream: turbo_stream.replace("user_#{@user.id}_status", partial: 'users/status', locals: { user: @user }) }
+      format.turbo_stream { 
+        render turbo_stream: [
+          turbo_stream.update("user_#{@user.id}_status", partial: 'users/status', locals: { user: @user }),
+          turbo_stream.update("user_#{@user.id}_actions", partial: 'users/action_buttons', locals: { user: @user })
+        ]
+      }
     end
   end
   

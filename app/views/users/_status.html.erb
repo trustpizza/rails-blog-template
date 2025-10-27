@@ -1,0 +1,7 @@
+<div id="user_<%= user.id %>_status" class="status-indicator">
+  <% if user.active? %>
+    <span class="badge badge-success">Active</span>
+  <% else %>
+    <span class="badge badge-inactive">Inactive</span>
+  <% end %>
+</div>

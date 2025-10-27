@@ -113,7 +113,12 @@ class PostsController < ApplicationController
       respond_to do |format|
         format.html { redirect_to @post, notice: 'Post was successfully published.' }
         format.json { render json: { status: 'published', message: 'Post was successfully published.', post: { id: @post.id, title: @post.title, published: @post.published } } }
-        format.turbo_stream { render turbo_stream: turbo_stream.replace("post_#{@post.id}_status", partial: 'posts/status', locals: { post: @post }) }
+        format.turbo_stream { 
+          render turbo_stream: [
+            turbo_stream.update("post_#{@post.id}_status", partial: 'posts/status', locals: { post: @post }),
+            turbo_stream.update("post_#{@post.id}_actions", partial: 'posts/action_buttons', locals: { post: @post })
+          ]
+        }
       end
     else
       respond_to do |format|
@@ -130,7 +135,12 @@ class PostsController < ApplicationController
       respond_to do |format|
         format.html { redirect_to @post, notice: 'Post was successfully unpublished.' }
         format.json { render json: { status: 'unpublished', message: 'Post was successfully unpublished.', post: { id: @post.id, title: @post.title, published: @post.published } } }
-        format.turbo_stream { render turbo_stream: turbo_stream.replace("post_#{@post.id}_status", partial: 'posts/status', locals: { post: @post }) }
+        format.turbo_stream { 
+          render turbo_stream: [
+            turbo_stream.update("post_#{@post.id}_status", partial: 'posts/status', locals: { post: @post }),
+            turbo_stream.update("post_#{@post.id}_actions", partial: 'posts/action_buttons', locals: { post: @post })
+          ]
+        }
       end
     else
       respond_to do |format|

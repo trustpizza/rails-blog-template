@@ -1,0 +1,19 @@
+<div class="user-actions">
+  <%= link_to "Edit", edit_user_path(user), class: "btn btn-sm" %>
+  
+  <% unless user == current_user %>
+    <% if user.active? %>
+      <%= link_to "Deactivate", deactivate_user_path(user), 
+                  data: { turbo_method: :patch, turbo_confirm: "Deactivate #{user.email}?" },
+                  class: "btn btn-sm btn-warning" %>
+    <% else %>
+      <%= link_to "Activate", activate_user_path(user), 
+                  data: { turbo_method: :patch },
+                  class: "btn btn-sm btn-success" %>
+    <% end %>
+    
+    <%= link_to "Delete", user, 
+                data: { turbo_method: :delete, turbo_confirm: "Delete #{user.email}? This cannot be undone." },
+                class: "btn btn-sm btn-danger" %>
+  <% end %>
+</div>
