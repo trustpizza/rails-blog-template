@@ -10,6 +10,10 @@ class User < ApplicationRecord
 
   has_many :posts, foreign_key: :author_id, dependent: :destroy
   
+  # Scopes for user management
+  scope :active, -> { where(active: true) }
+  scope :inactive, -> { where(active: false) }
+  
   # API token generation
   before_create :generate_api_token
   
@@ -25,6 +29,23 @@ class User < ApplicationRecord
   def regenerate_api_token!
     self.api_token = generate_unique_token
     save!
+  end
+  
+  # Account management methods
+  def activate!
+    update!(active: true)
+  end
+  
+  def deactivate!
+    update!(active: false)
+  end
+  
+  def active_for_authentication?
+    super && active?
+  end
+  
+  def inactive_message
+    active? ? super : :account_inactive
   end
   
   private

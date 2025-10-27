@@ -3,7 +3,7 @@
 <div class="drafts-container">
   <div class="drafts-header">
     <h1>
-      <% if current_user.admin? %>
+      <% if current_user.publisher? || current_user.admin? %>
         All Draft Posts
       <% else %>
         My Draft Posts
@@ -24,7 +24,7 @@
             <h2><%= link_to post.title, post, class: "draft-title" %></h2>
             
             <div class="draft-meta">
-              <% if current_user.admin? %>
+              <% if current_user.publisher? || current_user.admin? %>
                 <span class="author">by <%= post.author.email %></span>
                 <span class="separator">•</span>
               <% end %>
@@ -65,13 +65,13 @@
             
             <% if can_publish_posts? %>
               <%= link_to "Publish", publish_post_path(post), 
-                         method: :patch, class: "btn btn-success" %>
+                         data: { turbo_method: :patch }, class: "btn btn-success" %>
             <% end %>
             
             <% if current_user.admin? || post.author == current_user %>
-              <%= link_to "Delete", post, method: :delete, 
-                         class: "btn btn-sm btn-danger",
-                         confirm: "Are you sure you want to delete this draft?" %>
+              <%= link_to "Delete", post, 
+                         data: { turbo_method: :delete, turbo_confirm: "Are you sure you want to delete this draft?" },
+                         class: "btn btn-sm btn-danger" %>
             <% end %>
           </div>
         </article>
@@ -84,7 +84,7 @@
     <div class="empty-drafts">
       <h2>No drafts found</h2>
       <p>
-        <% if current_user.admin? %>
+        <% if current_user.publisher? || current_user.admin? %>
           No draft posts from any authors.
         <% else %>
           You don't have any draft posts yet.

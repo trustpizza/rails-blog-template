@@ -1,0 +1,105 @@
+<h1>User Details: <%= @user.email %></h1>
+
+<h2>User Information</h2>
+<table>
+  <tr>
+    <td><strong>Email:</strong></td>
+    <td><%= @user.email %></td>
+  </tr>
+  <tr>
+    <td><strong>Role:</strong></td>
+    <td><%= @user.role.capitalize %></td>
+  </tr>
+  <tr>
+    <td><strong>Status:</strong></td>
+    <td>
+      <% if @user.active? %>
+        <span style="color: green;">Active</span>
+      <% else %>
+        <span style="color: red;">Inactive</span>
+      <% end %>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>Joined:</strong></td>
+    <td><%= @user.created_at.strftime("%B %d, %Y at %I:%M %p") %></td>
+  </tr>
+  <tr>
+    <td><strong>Last Updated:</strong></td>
+    <td><%= @user.updated_at.strftime("%B %d, %Y at %I:%M %p") %></td>
+  </tr>
+</table>
+
+<h2>Post Statistics</h2>
+<table>
+  <tr>
+    <td><strong>Total Posts:</strong></td>
+    <td><%= @user.posts.count %></td>
+  </tr>
+  <tr>
+    <td><strong>Published Posts:</strong></td>
+    <td><%= @user.posts.published.count %></td>
+  </tr>
+  <tr>
+    <td><strong>Draft Posts:</strong></td>
+    <td><%= @user.posts.drafts.count %></td>
+  </tr>
+</table>
+
+<h2>Actions</h2>
+<p>
+  <%= link_to "Edit User", edit_user_path(@user) %>
+  
+  <% unless @user == current_user %>
+    <% if @user.active? %>
+      | <%= link_to "Deactivate Account", deactivate_user_path(@user), 
+                    data: { turbo_method: :patch, turbo_confirm: "Deactivate #{@user.email}?" } %>
+    <% else %>
+      | <%= link_to "Activate Account", activate_user_path(@user), 
+                    data: { turbo_method: :patch } %>
+    <% end %>
+    
+    | <%= link_to "Delete User", @user, 
+                  data: { turbo_method: :delete, turbo_confirm: "Delete #{@user.email}? This cannot be undone." } %>
+  <% end %>
+</p>
+
+<% if @user_posts.any? %>
+  <h2>Recent Posts</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Status</th>
+        <th>Created</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @user_posts.each do |post| %>
+        <tr>
+          <td><%= link_to post.title, post %></td>
+          <td><%= post.category&.name || "Uncategorized" %></td>
+          <td><%= post.published? ? "Published" : "Draft" %></td>
+          <td><%= post.created_at.strftime("%B %d, %Y") %></td>
+          <td>
+            <%= link_to "View", post %>
+            | <%= link_to "Edit", edit_post_path(post) %>
+            <% if can_publish_posts? && !post.published? %>
+              | <%= link_to "Publish", publish_post_path(post), 
+                            data: { turbo_method: :patch } %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>This user hasn't created any posts yet.</p>
+<% end %>
+
+<p>
+  <%= link_to "← Back to Users", users_path %>
+  | <%= link_to "← Back to Admin Dashboard", admin_path %>
+</p>

@@ -9,6 +9,16 @@ Rails.application.routes.draw do
   # API Routes
   namespace :api do
     namespace :v1 do
+      # Admin routes
+      get 'admin/dashboard', to: 'admin#dashboard'
+      
+      resources :users do
+        member do
+          patch :activate
+          patch :deactivate
+        end
+      end
+      
       resources :posts do
         member do
           patch :publish
@@ -43,6 +53,17 @@ Rails.application.routes.draw do
   end
   
   # Frontend Routes (for testing)
+  # Admin routes
+  get 'admin', to: 'admin#dashboard'
+  get 'admin/dashboard', to: 'admin#dashboard'
+  
+  resources :users do
+    member do
+      patch :activate
+      patch :deactivate
+    end
+  end
+  
   resources :categories, only: [:index, :show, :new, :create, :edit, :update, :destroy]
   
   resources :tags do

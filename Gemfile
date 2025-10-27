@@ -71,3 +71,8 @@ gem "devise", "~> 4.9"
 # API authentication
 gem "jwt"
 gem "rack-cors"
+
+gem 'rolify' # For role management
+gem 'devise_invitable', '~> 2.0.0' # For iniviting members to a publisher account
+gem 'pundit' # For authorizations in the application
+gem 'letter_opener', group: :development # For opening emails in browser during development

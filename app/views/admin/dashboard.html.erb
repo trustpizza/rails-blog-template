@@ -1,0 +1,141 @@
+<h1>Admin Dashboard</h1>
+
+<h2>System Statistics</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Metric</th>
+      <th>Count</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Total Users</td>
+      <td><%= @stats[:total_users] %></td>
+    </tr>
+    <tr>
+      <td>Active Users</td>
+      <td><%= @stats[:active_users] %></td>
+    </tr>
+    <tr>
+      <td>Inactive Users</td>
+      <td><%= @stats[:inactive_users] %></td>
+    </tr>
+    <tr>
+      <td>Total Posts</td>
+      <td><%= @stats[:total_posts] %></td>
+    </tr>
+    <tr>
+      <td>Published Posts</td>
+      <td><%= @stats[:published_posts] %></td>
+    </tr>
+    <tr>
+      <td>Draft Posts</td>
+      <td><%= @stats[:draft_posts] %></td>
+    </tr>
+    <tr>
+      <td>Categories</td>
+      <td><%= @stats[:total_categories] %></td>
+    </tr>
+    <tr>
+      <td>Tags</td>
+      <td><%= @stats[:total_tags] %></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Quick Actions</h2>
+<p>
+  <%= link_to "Manage Users", users_path %>
+  |
+  <%= link_to "Manage Posts", posts_path %>
+  |
+  <%= link_to "Manage Categories", categories_path %>
+  |
+  <%= link_to "Manage Tags", tags_path %>
+  |
+  <%= link_to "View Drafts", drafts_posts_path %>
+</p>
+
+<h2>Recent Users</h2>
+<% if @recent_users.any? %>
+  <table>
+    <thead>
+      <tr>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Joined</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @recent_users.each do |user| %>
+        <tr>
+          <td><%= link_to user.email, user %></td>
+          <td><%= user.role.capitalize %></td>
+          <td><%= user.active? ? "Active" : "Inactive" %></td>
+          <td><%= user.created_at.strftime("%B %d, %Y") %></td>
+          <td>
+            <%= link_to "Edit", edit_user_path(user) %>
+            <% unless user == current_user %>
+              <% if user.active? %>
+                | <%= link_to "Deactivate", deactivate_user_path(user), 
+                              data: { turbo_method: :patch, turbo_confirm: "Deactivate this user?" },
+                              remote: true %>
+              <% else %>
+                | <%= link_to "Activate", activate_user_path(user), 
+                              data: { turbo_method: :patch },
+                              remote: true %>
+              <% end %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No users found.</p>
+<% end %>
+
+<h2>Recent Posts</h2>
+<% if @recent_posts.any? %>
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Author</th>
+        <th>Category</th>
+        <th>Status</th>
+        <th>Created</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @recent_posts.each do |post| %>
+        <tr>
+          <td><%= link_to post.title, post %></td>
+          <td><%= post.author.email %></td>
+          <td><%= post.category&.name || "Uncategorized" %></td>
+          <td><%= post.published? ? "Published" : "Draft" %></td>
+          <td><%= post.created_at.strftime("%B %d, %Y") %></td>
+          <td>
+            <%= link_to "View", post %>
+            | <%= link_to "Edit", edit_post_path(post) %>
+            <% if can_publish_posts? && !post.published? %>
+              | <%= link_to "Publish", publish_post_path(post), 
+                            data: { turbo_method: :patch },
+                            remote: true %>
+            <% else %>
+              <%= link_to "Unpublish", unpublish_post_path(post), 
+                          data: { turbo_method: :patch },
+                          remote: true %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No posts found.</p>
+<% end %>

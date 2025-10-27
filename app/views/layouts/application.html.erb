@@ -11,6 +11,55 @@
   </head>
 
   <body>
+    <!-- Navigation -->
+    <nav>
+      <p>
+        <%= link_to "Blog", root_path %>
+        |
+        <%= link_to "Posts", posts_path %>
+        |
+        <%= link_to "Categories", categories_path %>
+        |
+        <%= link_to "Tags", tags_path %>
+        <% if current_user&.author? || current_user&.publisher? || current_user&.admin? %>
+          |
+          <%= link_to "Drafts", drafts_posts_path %>
+        <% end %>
+        <% if current_user&.admin? %>
+          |
+          <%= link_to "Admin", admin_path %>
+        <% end %>
+        
+        <% if user_signed_in? %>
+          |
+          User: <%= current_user.email %> (<%= current_user.role.capitalize %>)
+          |
+          <%= link_to "Profile", edit_user_registration_path %>
+          |
+          <%= link_to "Logout", destroy_user_session_path, 
+                      method: :delete, 
+                      data: { confirm: "Are you sure you want to logout?", turbo_method: :delete } %>
+        <% else %>
+          |
+          <%= link_to "Login", new_user_session_path %>
+          |
+          <%= link_to "Sign Up", new_user_registration_path %>
+        <% end %>
+      </p>
+    </nav>
+
+    <!-- Flash Messages -->
+    <% if notice %>
+      <p style="color: green;"><strong>Notice:</strong> <%= notice %></p>
+    <% end %>
+    
+    <% if alert %>
+      <p style="color: red;"><strong>Alert:</strong> <%= alert %></p>
+    <% end %>
+
+    <hr>
+
+    <!-- Main Content -->
     <%= yield %>
   </body>
 </html>

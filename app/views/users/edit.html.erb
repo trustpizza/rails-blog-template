@@ -1,0 +1,56 @@
+<h1>Edit User: <%= @user.email %></h1>
+
+<%= form_with model: @user, local: true do |form| %>
+  <% if @user.errors.any? %>
+    <div>
+      <h2><%= pluralize(@user.errors.count, "error") %> prohibited this user from being saved:</h2>
+      <ul>
+        <% @user.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <p>
+    <%= form.label :email %>
+    <%= form.email_field :email, required: true %>
+  </p>
+
+  <% unless @user == current_user %>
+    <p>
+      <%= form.label :role %>
+      <%= form.select :role, 
+                      options_for_select([
+                        ['Viewer', 'viewer'],
+                        ['Author', 'author'],
+                        ['Publisher', 'publisher'],
+                        ['Admin', 'admin']
+                      ], @user.role),
+                      { include_blank: false } %>
+    </p>
+
+    <p>
+      <%= form.label :active, "Account Status" %>
+      <%= form.select :active,
+                      options_for_select([
+                        ['Active', true],
+                        ['Inactive', false]
+                      ], @user.active),
+                      { include_blank: false } %>
+    </p>
+  <% else %>
+    <p><em>Note: You cannot change your own role or account status.</em></p>
+  <% end %>
+
+  <p>
+    <%= form.submit "Update User" %>
+    <%= link_to "Cancel", @user %>
+  </p>
+<% end %>
+
+<p>
+  <%= link_to "← Back to User", @user %>
+  | <%= link_to "← Back to Users", users_path %>
+  | <%= link_to "← Back to Admin Dashboard", admin_path %>
+</p>
